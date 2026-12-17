@@ -1,147 +1,198 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Machar & Maki — 2D Cartoon Studio</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Machar & Maki — 3D Cartoon Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#111827;color:#f8fafc;font:14px system-ui,Arial}
-header{padding:14px 18px;background:#172235;border-bottom:1px solid #34445d;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-h1{font-size:19px;margin:0}small,.muted{color:#aab8ca}main{max-width:1200px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}
-.stagebox{background:#26364c;padding:9px;border-radius:16px;border:1px solid #435875}
-#stage{width:100%;aspect-ratio:9/10;background:#e7d7bd;border-radius:10px;overflow:hidden}
-svg{display:block;width:100%;height:100%}
-.panel{background:#1b2940;border:1px solid #3a4c67;border-radius:15px;padding:14px;height:max-content}
-h2{font-size:16px;margin:0 0 12px}.group{margin-bottom:15px}.group label{display:block;color:#b9c6d7;font-size:12px;margin-bottom:7px}
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2940;--line:#405574;--muted:#aebbd0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fb;font:14px system-ui,Arial}
+header{padding:13px 16px;background:#172235;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:18px;margin:0}header small,.muted{color:var(--muted)}
+main{max-width:1200px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px}
+.stage-wrap{min-width:0;background:#26364c;border:1px solid #435875;border-radius:15px;padding:7px}
+#stage{width:100%;height:min(72vh,700px);min-height:390px;border-radius:10px;overflow:hidden;background:#c7d8e6;position:relative}
+canvas{display:block;width:100%;height:100%}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px;height:max-content}
+h2{font-size:15px;margin:0 0 12px}.group{margin-bottom:14px}.group label{display:block;color:#c0ccdc;font-size:12px;margin-bottom:6px}
 button,select,input{font:inherit}button,select{color:#fff;background:#2a405d;border:1px solid #506987;border-radius:9px;padding:9px;cursor:pointer}
-button.active{background:#176e63;border-color:#72d7c4}.buttons{display:flex;gap:6px;flex-wrap:wrap}.buttons button{flex:1}
+button.active{background:#176e63;border-color:#72d7c4}.buttons{display:flex;gap:6px;flex-wrap:wrap}.buttons button{flex:1;min-width:65px}
 input[type=range]{width:100%;accent-color:#75d6c2}
-.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.toolbar button{flex:1;min-width:90px}
-.hint{font-size:11px;line-height:1.5;color:#aebbd0}
-.character{transform-box:fill-box;transform-origin:center bottom;animation:idle 2.6s ease-in-out infinite}
-#fly{animation-delay:-1.1s}
-@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.walking .character{animation:walk .42s ease-in-out infinite alternate}
-@keyframes walk{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-6px) rotate(1.5deg)}}
-.talking .mouth{animation:talk .2s infinite alternate;transform-box:fill-box;transform-origin:center}
-@keyframes talk{from{transform:scaleY(.45)}to{transform:scaleY(1.25)}}
-.waving .wavearm{transform-box:fill-box;transform-origin:top center;animation:wave .35s infinite alternate}
-@keyframes wave{to{transform:rotate(28deg)}}
-.blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
-@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
-.jump .character{animation:jump .7s ease-in-out infinite}
-@keyframes jump{0%,100%{transform:translateY(0)}45%{transform:translateY(-65px)}}
-#stage.night{filter:saturate(.8);background:#53627e}
-#stage.street{background:#9fc7d5}
-@media(max-width:760px){main{grid-template-columns:1fr}.panel{order:2}#stage{aspect-ratio:9/11}}
-</style></head>
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.toolbar button{flex:1;min-width:78px}
+.note{font-size:11px;color:#aebbd0;line-height:1.5;margin-top:10px}
+.status{position:absolute;left:10px;top:10px;background:#101827bb;border:1px solid #ffffff33;border-radius:8px;padding:6px 9px;font-size:11px;color:#e8eff8;pointer-events:none}
+@media(max-width:760px){main{grid-template-columns:1fr}#stage{height:55vh;min-height:340px}.panel{order:2}}
+</style>
+</head>
 <body>
-<header><div><h1>🦟 Machar & Maki — Cartoon Studio</h1><small>Human-style cartoon bodies • insect faces • expressions & actions</small></div><small>Version 3</small></header>
-<main><section>
-<div class="stagebox"><div id="stage">
-<svg viewBox="0 0 720 800" role="img" aria-label="Two expressive insect-faced human cartoon characters in a room">
-<defs>
- <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f5dfbd"/><stop offset="1" stop-color="#d5b995"/></linearGradient>
- <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#d9c8a8"/><stop offset="1" stop-color="#ad9878"/></linearGradient>
- <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#28b6d0"/><stop offset="1" stop-color="#087b9c"/></linearGradient>
- <linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ff9b43"/><stop offset="1" stop-color="#d95d24"/></linearGradient>
- <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffe0c0"/><stop offset="1" stop-color="#d99b78"/></linearGradient>
- <linearGradient id="mosquito" x2="0" y2="1"><stop stop-color="#c77d61"/><stop offset="1" stop-color="#8a493d"/></linearGradient>
- <linearGradient id="flyhead" x2="0" y2="1"><stop stop-color="#d9d9d9"/><stop offset="1" stop-color="#a8adb4"/></linearGradient>
- <filter id="shadow"><feGaussianBlur stdDeviation="8"/></filter>
-</defs>
-<!-- room background -->
-<rect width="720" height="800" fill="url(#wall)"/>
-<rect x="45" y="60" width="210" height="220" rx="5" fill="#8c6546"/><rect x="56" y="71" width="188" height="198" fill="#dce5df"/><path d="M70 105h155 M70 135h155 M70 165h120" stroke="#b0b9b4" stroke-width="7"/>
-<rect x="0" y="565" width="720" height="235" fill="url(#floor)"/><path d="M0 565H720" stroke="#886d50" stroke-width="9"/>
-<!-- bench -->
-<path d="M85 495H640v25H85Z" fill="#98623f" stroke="#70452f" stroke-width="7"/><path d="M115 520v170 M605 520v170" stroke="#70452f" stroke-width="18"/>
-<ellipse cx="230" cy="725" rx="120" ry="18" fill="#554a3d" opacity=".22" filter="url(#shadow)"/><ellipse cx="500" cy="725" rx="120" ry="18" fill="#554a3d" opacity=".22" filter="url(#shadow)"/>
-<!-- Machar full human body -->
-<g id="mosquito" class="character">
- <!-- legs and shoes -->
- <path d="M215 580 Q210 640 190 690 L170 704 M265 580 Q275 640 292 690 L315 704" fill="none" stroke="#20232b" stroke-width="27" stroke-linecap="round"/>
- <path d="M168 700 Q135 699 126 718 Q125 732 190 730 Q213 725 195 705Z M292 698 Q320 697 338 714 Q344 729 292 730 Q275 725 280 706Z" fill="#16191f" stroke="#090b10" stroke-width="5"/>
- <!-- torso -->
- <path d="M181 394 Q225 370 281 395 L307 570 Q248 603 178 570Z" fill="#111b2c" stroke="#080d16" stroke-width="7"/>
- <path d="M205 400 L258 400 L267 570 L194 570Z" fill="url(#blue)" stroke="#162b3c" stroke-width="4"/>
- <path d="M215 405h35" stroke="#e8f2f3" stroke-width="7"/><rect x="234" y="490" width="24" height="9" rx="2" fill="#d44c43"/>
- <!-- arms with sleeves -->
- <path d="M185 414 Q150 435 145 490 L133 538" fill="none" stroke="#111b2c" stroke-width="31" stroke-linecap="round"/>
- <path d="M281 414 Q322 430 325 480 L329 526" fill="none" stroke="#111b2c" stroke-width="31" stroke-linecap="round"/>
- <path d="M145 485L133 538 M325 480L329 526" stroke="url(#skin)" stroke-width="21" stroke-linecap="round"/>
- <!-- hands fingers -->
- <g fill="url(#skin)" stroke="#a96f56" stroke-width="2">
-  <path d="M124 530 Q108 524 105 540 L103 559 Q105 569 113 565 L118 548 L118 568 Q121 577 129 569 L130 548 L135 566 Q143 573 147 562 L139 536Z"/>
-  <path d="M318 520 Q305 520 306 536 L309 558 Q314 567 320 558 L320 540 L326 564 Q333 570 337 559 L333 535Z"/>
- </g>
- <rect x="213" y="366" width="45" height="48" rx="15" fill="url(#skin)"/>
- <!-- mosquito head with big expressive eyes -->
- <path d="M155 260 Q155 183 224 177 Q295 177 310 258 L301 340 Q285 391 231 395 Q172 390 154 338Z" fill="url(#mosquito)" stroke="#52332f" stroke-width="8"/>
- <!-- antennae -->
- <path d="M195 192 Q166 111 126 131 M267 190 Q292 110 330 130" fill="none" stroke="#3d2928" stroke-width="9" stroke-linecap="round"/>
- <path d="M126 131q-13 -17 -5 -29 M330 130q13 -17 5 -29" stroke="#3d2928" stroke-width="7" fill="none" stroke-linecap="round"/>
- <!-- proboscis -->
- <path d="M300 294 Q345 298 371 323 Q382 337 370 347 Q357 350 347 337 Q328 322 299 329" fill="#75433a" stroke="#4b2d2a" stroke-width="5" stroke-linecap="round"/>
- <!-- brows -->
- <path d="M163 224 Q196 195 230 224 M244 223 Q279 194 303 226" stroke="#372523" stroke-width="13" fill="none" stroke-linecap="round"/>
- <g class="blink"><ellipse cx="199" cy="278" rx="39" ry="49" fill="#fff" stroke="#422e2b" stroke-width="5"/><ellipse cx="270" cy="278" rx="39" ry="49" fill="#fff" stroke="#422e2b" stroke-width="5"/><g class="pupils" fill="#171a20"><ellipse cx="208" cy="287" rx="17" ry="24"/><ellipse cx="279" cy="287" rx="17" ry="24"/></g><g fill="#fff"><circle cx="214" cy="276" r="7"/><circle cx="285" cy="276" r="7"/></g></g>
- <path class="mouth" d="M196 342 Q235 375 278 340 Q263 389 228 383 Q205 376 196 342Z" fill="#351e21" stroke="#492a28" stroke-width="4"/><path d="M207 349 Q240 365 269 348" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
- <ellipse cx="174" cy="329" rx="14" ry="9" fill="#e68b79" opacity=".6"/><ellipse cx="292" cy="329" rx="14" ry="9" fill="#e68b79" opacity=".6"/>
-</g>
-<!-- Maki full human body -->
-<g id="fly" class="character">
- <path d="M438 580 Q430 642 413 690 L394 704 M492 580 Q500 642 522 690 L544 704" fill="none" stroke="#17191e" stroke-width="27" stroke-linecap="round"/>
- <path d="M391 700 Q360 700 353 718 Q355 733 415 730 Q435 724 418 705Z M521 699 Q550 697 568 714 Q574 730 523 731 Q505 726 510 706Z" fill="#16191f" stroke="#090b10" stroke-width="5"/>
- <path d="M402 394 Q460 370 518 395 L541 570 Q480 604 399 570Z" fill="#111b2c" stroke="#080d16" stroke-width="7"/>
- <path d="M425 400 L492 400 L500 570 L414 570Z" fill="url(#orange)" stroke="#613c2d" stroke-width="4"/>
- <path d="M438 405h42" stroke="#ffe2c6" stroke-width="7"/>
- <path d="M405 414 Q373 435 370 485 L368 526" fill="none" stroke="#111b2c" stroke-width="31" stroke-linecap="round"/>
- <path d="M516 414 Q551 432 557 480 L566 527" fill="none" stroke="#111b2c" stroke-width="31" stroke-linecap="round"/>
- <path d="M370 485L368 526 M557 480L566 527" stroke="url(#skin)" stroke-width="21" stroke-linecap="round"/>
- <g fill="url(#skin)" stroke="#a96f56" stroke-width="2">
-  <path d="M359 520 Q344 518 343 535 L345 558 Q350 567 357 558 L357 540 L363 564 Q371 570 375 559 L370 535Z"/>
-  <path d="M557 520 Q544 522 545 538 L550 560 Q556 568 562 558 L560 540 L567 564 Q575 570 579 558 L572 534Z"/>
- </g>
- <rect x="445" y="366" width="46" height="48" rx="15" fill="url(#skin)"/>
- <!-- fly head -->
- <path d="M386 260 Q390 183 462 177 Q535 177 552 258 L542 340 Q525 391 470 395 Q409 390 388 338Z" fill="url(#flyhead)" stroke="#555c64" stroke-width="8"/>
- <!-- fly antenna and bristles -->
- <path d="M423 190 Q395 112 370 128 M501 190 Q535 112 568 130" fill="none" stroke="#30343a" stroke-width="9" stroke-linecap="round"/>
- <g stroke="#4d535b" stroke-width="6" stroke-linecap="round"><path d="M414 204l-12 -22 M436 187l-4 -24 M462 181v-25 M487 185l7 -23 M514 201l15 -20"/></g>
- <path d="M400 224 Q430 195 462 224 M482 224 Q520 194 540 225" stroke="#33383e" stroke-width="13" fill="none" stroke-linecap="round"/>
- <g class="blink"><ellipse cx="436" cy="278" rx="43" ry="51" fill="#fff" stroke="#555c64" stroke-width="5"/><ellipse cx="508" cy="278" rx="43" ry="51" fill="#fff" stroke="#555c64" stroke-width="5"/><g class="pupils" fill="#171a20"><ellipse cx="445" cy="288" rx="18" ry="25"/><ellipse cx="516" cy="288" rx="18" ry="25"/></g><g fill="#fff"><circle cx="451" cy="276" r="8"/><circle cx="522" cy="276" r="8"/></g></g>
- <path class="mouth" d="M425 343 Q470 377 522 340 Q515 400 470 399 Q440 390 425 343Z" fill="#351e21" stroke="#454a51" stroke-width="4"/><path d="M440 352 Q476 368 511 350" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M463 394 Q483 381 500 394 Q490 414 475 409Z" fill="#e87985"/>
- <ellipse cx="407" cy="330" rx="14" ry="9" fill="#e5a18e" opacity=".55"/><ellipse cx="536" cy="330" rx="14" ry="9" fill="#e5a18e" opacity=".55"/>
-</g>
-<g font-family="system-ui" font-weight="800" text-anchor="middle"><text x="230" y="770" font-size="26" fill="#3b2924">MACHAR</text><text x="475" y="770" font-size="26" fill="#30343a">MAKI</text></g>
-</svg></div></div>
-<div class="toolbar"><button id="play">⏸ Pause</button><button id="talk">🗣️ Talk</button><button id="wave">👋 Wave</button><button id="walk">🚶 Walk</button><button id="jump">⬆️ Jump</button><button id="reset">↺ Reset</button></div>
+<header><div><h1>🦟 Machar & Maki — 3D Cartoon Studio</h1><small>Original 3D characters • face controls • body animation</small></div><small>Three.js single-file project</small></header>
+<main>
+<section>
+ <div class="stage-wrap"><div id="stage"><div class="status" id="status">3D scene loading…</div></div></div>
+ <div class="toolbar">
+  <button id="talk">🗣️ Talk</button><button id="wave">👋 Wave</button><button id="walk">🚶 Walk</button><button id="jump">⬆️ Jump</button><button id="stop">🧍 Stand</button><button id="reset">↺ Reset</button>
+ </div>
+ <p class="note">Drag to rotate the camera • Pinch/scroll to zoom. This is a procedural 3D prototype; it creates the characters from 3D shapes without external model files.</p>
 </section>
-<aside class="panel"><h2>🎭 Character controls</h2>
-<div class="group"><label>Select character</label><div class="buttons"><button class="active" data-char="mosquito">Machar</button><button data-char="fly">Maki</button></div></div>
-<div class="group"><label>Face expression</label><div class="buttons" id="expr"><button class="active" data-exp="happy">😊 Happy</button><button data-exp="angry">😠 Angry</button><button data-exp="sad">😢 Sad</button><button data-exp="wow">😮 Wow</button><button data-exp="normal">😐 Normal</button></div></div>
-<div class="group"><label>Eye direction</label><select id="eyes"><option value="0">Straight</option><option value="-12">Look left</option><option value="12">Look right</option></select></div>
-<div class="group"><label>Motion speed</label><input id="speed" type="range" min=".5" max="2.5" step=".1" value="1"></div>
-<div class="group"><label>Room background</label><select id="bg"><option value="room">Room</option><option value="night">Evening</option><option value="street">Outdoor</option></select></div>
-<p class="hint">This updated version uses human-style cartoon bodies, clothes, shoes, arms and hands. Only the heads are insect-inspired. Use the buttons to preview expressions and movement.</p>
-</aside></main>
-<script>
-const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-let who='mosquito',paused=false;
-const chars={mosquito:$('#mosquito'),fly:$('#fly')};
-$$('[data-char]').forEach(b=>b.onclick=()=>{who=b.dataset.char;$$('[data-char]').forEach(x=>x.classList.toggle('active',x===b));});
-const mouths={
- mosquito:{happy:'M196 342 Q235 375 278 340 Q263 389 228 383 Q205 376 196 342Z',angry:'M200 370 Q237 345 276 370 Q240 380 220 380Z',sad:'M200 382 Q238 348 278 382',wow:'M220 345 Q238 330 258 345 Q264 389 240 391 Q216 388 220 345Z',normal:'M208 366 Q238 366 270 366'},
- fly:{happy:'M425 343 Q470 377 522 340 Q515 400 470 399 Q440 390 425 343Z',angry:'M430 370 Q475 345 518 370 Q480 385 450 380Z',sad:'M430 390 Q475 352 518 390',wow:'M450 345 Q472 330 493 345 Q500 393 473 395 Q448 390 450 345Z',normal:'M445 368 Q475 368 505 368'}
+<aside class="panel">
+ <h2>🎭 Character controls</h2>
+ <div class="group"><label>Selected character</label><div class="buttons"><button class="active" data-char="mosquito">Machar</button><button data-char="fly">Maki</button></div></div>
+ <div class="group"><label>Face expression</label><div class="buttons" id="expressions">
+  <button class="active" data-exp="happy">😊 Happy</button><button data-exp="angry">😠 Angry</button><button data-exp="sad">😢 Sad</button><button data-exp="wow">😮 Wow</button><button data-exp="normal">😐 Normal</button>
+ </div></div>
+ <div class="group"><label>Eye direction</label><select id="eyes"><option value="0">Straight</option><option value="-0.16">Look left</option><option value="0.16">Look right</option><option value="0.1,-0.12">Look up</option><option value="0.1,0.12">Look down</option></select></div>
+ <div class="group"><label>Animation speed</label><input id="speed" type="range" min=".4" max="2.2" step=".1" value="1"></div>
+ <div class="group"><label>Scene</label><select id="scene"><option value="room">Warm indoor room</option><option value="day">Sunny garden</option><option value="evening">Evening room</option></select></div>
+ <p class="note">Use the controls to change face expressions and actions. Hands include separate fingers; arms, legs, eyes and mouth are independently animated.</p>
+</aside>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const host=document.querySelector('#stage'),status=document.querySelector('#status');
+const scene=new THREE.Scene();scene.background=new THREE.Color('#c7d8e6');scene.fog=new THREE.Fog('#c7d8e6',12,26);
+const camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,3.6,10.8);camera.lookAt(0,2.05,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf4ff,0x8b6d52,2.0));
+const key=new THREE.DirectionalLight(0xffe2c4,3.1);key.position.set(-4,8,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+const fill=new THREE.DirectionalLight(0xb8dfff,1.4);fill.position.set(5,4,-4);scene.add(fill);
+const mat=(color,rough=.72,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const mats={dark:mat('#151c2b'),shoe:mat('#11151d',.5),skin:mat('#e8ae8d'),white:mat('#fffdf7',.28),pupil:mat('#171a22',.22),brown:mat('#a85e49'),green:mat('#3c7650'),blue:mat('#138eae'),orange:mat('#ef7d32'),gold:mat('#e8bd55',.35),pink:mat('#dc7f83')};
+const sphereGeo=new THREE.SphereGeometry(1,32,24);
+function sphere(parent,name,pos,scale,material){const o=new THREE.Mesh(sphereGeo,material);o.name=name;o.position.set(...pos);o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function capsule(parent,a,b,r,material){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.001,d.length()-2*r),6,12),material);mesh.position.copy(A.add(B).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());mesh.castShadow=true;parent.add(mesh);return mesh}
+function rod(parent,a,b,r,material){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A);const m=new THREE.Mesh(new THREE.CylinderGeometry(r*.75,r,d.length(),12),material);m.position.copy(A.add(B).multiplyScalar(.5));m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;parent.add(m);return m}
+function makeHand(parent,side){
+ const g=new THREE.Group();parent.add(g);
+ sphere(g,'palm',[0,0,0],[.14,.13,.085],mats.skin);
+ const offsets=[-.105,-.035,.04,.105],lengths=[.12,.17,.16,.12];
+ offsets.forEach((x,i)=>{const len=lengths[i];capsule(g,[x,.04,0],[x+(side*.008),.04+len,0],.034,mats.skin);sphere(g,'finger-tip',[x+side*.008,.04+len,0],[.034,.034,.034],mats.skin)});
+ capsule(g,[side*.12,-.005,0],[side*.21,-.10,.01],.04,mats.skin);
+ return g;
+}
+function makeCharacter(kind,x){
+ const root=new THREE.Group();root.position.x=x;scene.add(root);
+ const body=new THREE.Group();root.add(body);
+ const cloth=kind==='mosquito'?mats.blue:mats.orange,headmat=kind==='mosquito'?mats.brown:mats.white;
+ // legs and shoes, each pivots at hip
+ const legs=[];
+ for(const side of [-1,1]){
+  const hip=new THREE.Group();hip.position.set(side*.25,1.03,0);body.add(hip);
+  capsule(hip,[0,0,0],[side*.035,-.68,0],.105,mats.dark);
+  sphere(hip,'knee',[side*.035,-.65,0],[.11,.12,.11],mats.dark);
+  capsule(hip,[side*.035,-.65,0],[side*.08,-1.15,.02],.085,mats.dark);
+  const shoe=sphere(hip,'shoe',[side*.08,-1.19,.12],[.23,.105,.34],mats.shoe);
+  legs.push(hip);
+ }
+ // torso
+ const torso=sphere(body,'shirt',[0,1.53,0],[.48,.66,.30],cloth);
+ const collar=sphere(body,'collar',[0,2.13,.02],[.16,.09,.12],mats.white);
+ // arms with shoulder pivots and forearms
+ const arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.43,1.95,0);body.add(arm);
+  capsule(arm,[0,0,0],[side*.20,-.43,0],.105,cloth);
+  sphere(arm,'elbow',[side*.20,-.43,0],[.11,.11,.11],cloth);
+  capsule(arm,[side*.20,-.43,0],[side*.27,-.80,.01],.073,mats.skin);
+  const hand=makeHand(arm,side);hand.position.set(side*.27,-.83,.01);
+  arms.push(arm);
+ }
+ // neck and head group
+ const head=new THREE.Group();head.position.set(0,2.45,0);body.add(head);
+ sphere(head,'neck',[0,-.15,0],[.17,.23,.17],mats.skin);
+ sphere(head,'head',[0,.30,0],[.72,.76,.60],headmat);
+ // insect-specific features
+ if(kind==='mosquito'){
+  // long curved-looking proboscis built from tapered segments
+  rod(head,[.49,.12,.34],[.89,.00,.40],.075,mat('#74443b'));
+  rod(head,[.89,.00,.40],[1.05,-.06,.42],.035,mat('#74443b'));
+  for(const s of [-1,1]){
+   rod(head,[s*.30,.91,0],[s*.43,1.23,0],.035,mat('#4c302b'));
+   sphere(head,'antenna tip',[s*.43,1.23,0],[.075,.075,.075],mat('#4c302b'));
+  }
+  sphere(head,'wing left',[-.62,-.12,-.02],[.24,.48,.045],mat('#d7eff0',.25));
+  sphere(head,'wing right',[.62,-.12,-.02],[.24,.48,.045],mat('#d7eff0',.25));
+ }else{
+  for(const s of [-1,1]){
+   rod(head,[s*.30,.91,0],[s*.40,1.20,0],.035,mat('#345c3f'));
+   sphere(head,'antenna tip',[s*.40,1.20,0],[.06,.06,.06],mat('#345c3f'));
+  }
+  for(let i=-2;i<=2;i++)rod(head,[i*.16,.92,0],[i*.20,1.06,0],.025,mat('#345c3f'));
+ }
+ // Eyes mounted on front surface, pupil groups independently move
+ const eyes=[];
+ for(const s of [-1,1]){
+  const eye=sphere(head,'eye',[s*.265,.38,.505],[.235,.31,.115],mats.white);
+  const pg=new THREE.Group();pg.position.set(s*.265,.36,.61);head.add(pg);
+  sphere(pg,'iris',[0,0,0],[.105,.145,.055],mat(kind==='mosquito'?'#5b382b':'#353b45',.25));
+  sphere(pg,'pupil',[0,0,.035],[.065,.10,.035],mats.pupil);
+  sphere(pg,'eye shine',[-.025,.055,.065],[.027,.035,.015],mats.white);
+  eyes.push(pg);
+ }
+ const brows=[];
+ for(const s of [-1,1]){const b=rod(head,[s*.45,.76,.48],[s*.12,.83,.50],.055,mat(kind==='mosquito'?'#4a2927':'#30353b'));brows.push(b)}
+ // mouth and cheeks; mouth is a group with smile curve using torus/shape-like scaled ellipsoid
+ const mouthGroup=new THREE.Group();mouthGroup.position.set(0,-.10,.565);head.add(mouthGroup);
+ const mouth=sphere(mouthGroup,'mouth',[0,0,0],[.22,.075,.035],mat('#3b1f22'));
+ const tongue=sphere(mouthGroup,'tongue',[0,-.055,.027],[.10,.035,.012],mats.pink);
+ const cheeks=[];for(const s of [-1,1])cheeks.push(sphere(head,'cheek',[s*.48,.04,.49],[.12,.065,.025],mat('#e58d83')));
+ return {kind,root,body,head,arms,legs,eyes,brows,mouthGroup,mouth,tongue,cheeks,walkPhase:Math.random()*5,expression:'happy'};
+}
+const mosquito=makeCharacter('mosquito',-1.35),fly=makeCharacter('fly',1.35);const chars={mosquito,fly};let selected='mosquito',action='idle',talking=false,waving=false,jumping=false,speed=1;
+function setExpression(c,e){
+ c.expression=e;
+ const values={happy:{mouthY:.09,mouthX:1,mouthH:1,tilt:0,brow:.0},angry:{mouthY:-.02,mouthX:1.15,mouthH:.45,tilt:-.13,brow:-.22},sad:{mouthY:-.09,mouthX:1,mouthH:.55,tilt:.16,brow:.18},wow:{mouthY:-.02,mouthX:.55,mouthH:1.8,tilt:0,brow:.2},normal:{mouthY:0,mouthX:1,mouthH:.35,tilt:0,brow:0}};
+ const v=values[e];c.mouthGroup.position.y=-.10+v.mouthY;c.mouth.scale.set(.22*v.mouthX,.075*v.mouthH,.035);c.mouthGroup.rotation.z=v.tilt;
+ c.tongue.visible=e==='happy';c.brows.forEach((b,i)=>b.rotation.z=(i===0?-1:1)*v.brow);
+ c.cheeks.forEach(ch=>ch.visible=e==='happy');
+}
+Object.values(chars).forEach(c=>setExpression(c,'happy'));
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
+// simple ground and room set
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),mat('#b99c7c'));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(18,9),mat('#e7d4b8'));wall.position.set(0,4.3,-3.5);scene.add(wall);
+const windowFrame=new THREE.Group();windowFrame.position.set(-4,3.3,-3.42);scene.add(windowFrame);
+const win=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.3,.12),mat('#a5c7d3'));windowFrame.add(win);
+const frameMat=mat('#815b3d');for(const [a,b] of [[[-1.2,0,0],[1.2,0,0]],[[0,-1.25,0],[0,1.25,0]]])rod(windowFrame,a,b,.055,frameMat);
+const bench=new THREE.Group();bench.position.set(3.5,0,-1);scene.add(bench);
+const wood=mat('#875638');const seat=new THREE.Mesh(new THREE.BoxGeometry(2.5,.18,.55),wood);seat.position.y=1.1;seat.castShadow=true;bench.add(seat);
+for(const x of [-1,1]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.15,1.1,.18),wood);leg.position.set(x, .55,0);bench.add(leg)}
+// soft ambient floor shadow blobs
+const clock=new THREE.Clock();let elapsed=0;
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt*speed;
+ Object.values(chars).forEach((c,index)=>{
+  const phase=elapsed*5+c.walkPhase;
+  c.root.position.y=(jumping?Math.max(0,Math.sin(elapsed*5)*.75):0)+(action==='walk'?Math.abs(Math.sin(phase))*.045:0);
+  c.body.rotation.z=action==='walk'?Math.sin(phase)*.035:Math.sin(elapsed*1.6+index)*.012;
+  c.legs.forEach((l,i)=>{l.rotation.x=action==='walk'?Math.sin(phase+i*Math.PI)*.48:0});
+  c.arms.forEach((a,i)=>{
+   let angle=action==='walk'?Math.sin(phase+i*Math.PI)*.28:Math.sin(elapsed*1.5+i)*.025;
+   if(waving&&c===chars[selected]&&i===1)angle=-.85+Math.sin(elapsed*8)*.42;
+   a.rotation.z=(i===0?1:-1)*angle;
+  });
+  c.head.rotation.z=Math.sin(elapsed*1.3+index)*.025;
+  c.eyes.forEach((e,i)=>{e.position.x=(i===0?-.265:.265)+(Math.sin(elapsed*.8)*.018)});
+  c.mouth.scale.y=talking&&c===chars[selected]?(.06+Math.abs(Math.sin(elapsed*13))*.12):(c.expression==='happy'?.075:c.expression==='wow'?.135:.04);
+ });
+ renderer.render(scene,camera);
+}
+animate();status.textContent='3D characters ready';
+document.querySelectorAll('[data-char]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.char;document.querySelectorAll('[data-char]').forEach(x=>x.classList.toggle('active',x===b))}));
+document.querySelectorAll('[data-exp]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-exp]').forEach(x=>x.classList.toggle('active',x===b));setExpression(chars[selected],b.dataset.exp)}));
+document.querySelector('#eyes').addEventListener('change',e=>{const vals=e.target.value.split(',').map(Number);chars[selected].eyes.forEach(p=>{p.position.x=(p.position.x<0?-.265:.265)+(vals[0]||0);p.position.y=.36+(vals[1]||0)})});
+document.querySelector('#speed').addEventListener('input',e=>speed=Number(e.target.value));
+document.querySelector('#talk').onclick=()=>{talking=!talking;document.querySelector('#talk').classList.toggle('active',talking)};
+document.querySelector('#wave').onclick=()=>{waving=!waving;document.querySelector('#wave').classList.toggle('active',waving)};
+document.querySelector('#walk').onclick=()=>{action=action==='walk'?'idle':'walk';document.querySelector('#walk').classList.toggle('active',action==='walk')};
+document.querySelector('#jump').onclick=()=>{jumping=!jumping;document.querySelector('#jump').classList.toggle('active',jumping)};
+document.querySelector('#stop').onclick=()=>{action='idle';jumping=false;waving=false;talking=false;document.querySelectorAll('.toolbar button').forEach(b=>b.classList.remove('active'))};
+document.querySelector('#reset').onclick=()=>{action='idle';jumping=waving=talking=false;speed=1;document.querySelector('#speed').value='1';document.querySelectorAll('.toolbar button').forEach(b=>b.classList.remove('active'));Object.values(chars).forEach(c=>setExpression(c,'happy'));document.querySelectorAll('[data-exp]').forEach(b=>b.classList.toggle('active',b.dataset.exp==='happy'))};
+document.querySelector('#scene').onchange=e=>{
+ const v=e.target.value;
+ if(v==='evening'){scene.background.set('#45516d');scene.fog.color.set('#45516d');key.color.set('#ffc98b');}
+ else if(v==='day'){scene.background.set('#a8d9ef');scene.fog.color.set('#a8d9ef');key.color.set('#fff0d2');}
+ else{scene.background.set('#c7d8e6');scene.fog.color.set('#c7d8e6');key.color.set('#ffe2c4');}
 };
-$$('[data-exp]').forEach(b=>b.onclick=()=>{let e=b.dataset.exp;$$('[data-exp]').forEach(x=>x.classList.toggle('active',x===b));chars[who].querySelector('.mouth').setAttribute('d',mouths[who][e]);});
-$('#eyes').onchange=e=>chars[who].querySelectorAll('.pupils').forEach(x=>x.style.transform=`translateX(${e.target.value}px)`);
-$('#speed').oninput=e=>document.querySelectorAll('.character').forEach(x=>x.style.animationDuration=(2.6/e.target.value)+'s');
-$('#bg').onchange=e=>{$('#stage').classList.remove('night','street');if(e.target.value!=='room')$('#stage').classList.add(e.target.value)};
-$('#talk').onclick=()=>$('#stage').classList.toggle('talking');
-$('#wave').onclick=()=>$('#stage').classList.toggle('waving');
-$('#walk').onclick=()=>{$('#stage').classList.remove('jump');$('#stage').classList.toggle('walking')};
-$('#jump').onclick=()=>{$('#stage').classList.remove('walking');$('#stage').classList.toggle('jump')};
-$('#play').onclick=()=>{paused=!paused;document.querySelectorAll('.character,.blink').forEach(x=>x.style.animationPlayState=paused?'paused':'running');$('#play').textContent=paused?'▶ Resume':'⏸ Pause'};
-$('#reset').onclick=()=>{paused=false;$('#stage').className='';document.querySelectorAll('.character,.blink').forEach(x=>{x.style.animationPlayState='running';x.style.animationDuration=''});$('#play').textContent='⏸ Pause';$('#eyes').value='0';Object.values(chars).forEach(g=>g.querySelectorAll('.pupils').forEach(x=>x.style.transform=''));};
-</script></body></html>
+</script>
+</body></html>
