@@ -25,6 +25,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .walking .character{animation:walk .42s ease-in-out infinite alternate}
 @keyframes walk{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-7px) rotate(2deg)}}
+.jumping .character{animation:jump .65s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes jump{0%,100%{transform:translateY(0) scaleX(1)}45%{transform:translateY(-95px) scaleX(.96)}65%{transform:translateY(-100px) scaleX(.98)}}
+#stage.evening{background:linear-gradient(#34466f 0 62%,#6b8e78 62%)}
+#stage.evening .stage-sun{fill:#ffd18a}
+#stage.studio{background:linear-gradient(#e8e9ef,#c6d1df)}
 .blink{animation:blink 4.2s infinite}
 @keyframes blink{0%,45%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
 .mouth{transition:all .18s ease}
@@ -68,9 +73,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <!-- body -->
 <path d="M175 420 Q220 390 275 420 L295 585 Q235 625 170 585Z" fill="url(#shirtA)" stroke="#583d35" stroke-width="7"/>
 <path d="M185 435 Q150 450 130 520 L145 535 Q180 500 205 485" fill="none" stroke="url(#skin)" stroke-width="25" stroke-linecap="round"/>
-<path class="hand" d="M130 520 L115 550" stroke="#d99470" stroke-width="20" stroke-linecap="round"/><g fill="#d99470"><path d="M115 550 q-20 0 -20 18 q10 12 20 0 q15 12 20 0 q-2 -18 -20 -18"/></g>
+<path class="hand" d="M130 520 L115 550" stroke="#d99470" stroke-width="20" stroke-linecap="round"/><g fill="#d99470"><path d="M115 550 q-20 0 -20 18 q10 12 20 0 q15 12 20 0 q-2 -18 -20 -18"/>
+<path d="M101 557 l-2 9 M110 558 l-1 10 M120 558 l1 9" stroke="#a96550" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
 <path d="M275 435 Q315 465 325 520" fill="none" stroke="#d99470" stroke-width="24" stroke-linecap="round"/>
-<g class="hand" transform="translate(325 515)"><path d="M0 0 L15 35" stroke="#d99470" stroke-width="20" stroke-linecap="round"/><path d="M12 32 q-12 0 -15 15 q8 9 16 0 q12 10 17 -2 q0 -12 -18 -13" fill="#d99470"/></g>
+<g class="hand" transform="translate(325 515)"><path d="M0 0 L15 35" stroke="#d99470" stroke-width="20" stroke-linecap="round"/><path d="M12 32 q-12 0 -15 15 q8 9 16 0 q12 10 17 -2 q0 -12 -18 -13" fill="#d99470"/>
+<path d="M2 39 l-1 8 M10 40 l1 8 M18 39 l3 7" stroke="#a96550" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
 <!-- neck -->
 <rect x="207" y="385" width="43" height="50" rx="17" fill="url(#skin)"/>
 <!-- head -->
@@ -90,8 +97,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <ellipse class="wing" cx="405" cy="350" rx="47" ry="84" fill="#f3ffff" opacity=".58" stroke="#82b8b6" stroke-width="4" transform="rotate(-30 405 350)"/><ellipse class="wing" cx="540" cy="350" rx="47" ry="84" fill="#f3ffff" opacity=".58" stroke="#82b8b6" stroke-width="4" transform="rotate(30 540 350)"/>
 <g stroke="#304333" stroke-width="9" fill="none" stroke-linecap="round"><path d="M435 600 L410 680 L390 710"/><path d="M490 600 L520 680 L545 710"/><path d="M465 600 L460 685 L455 715"/></g><g fill="#304333"><ellipse cx="385" cy="715" rx="34" ry="10"/><ellipse cx="550" cy="715" rx="34" ry="10"/><ellipse cx="450" cy="720" rx="30" ry="10"/></g>
 <path d="M405 420 Q465 390 520 420 L540 585 Q475 625 400 585Z" fill="url(#shirtB)" stroke="#293e68" stroke-width="7"/>
-<path d="M410 445 Q380 470 375 520" fill="none" stroke="#d9a077" stroke-width="24" stroke-linecap="round"/><g class="hand" transform="translate(375 515)"><path d="M0 0 L-10 35" stroke="#d9a077" stroke-width="20" stroke-linecap="round"/><path d="M-10 32 q-15 -5 -20 10 q8 12 18 2 q13 12 20 0 q0 -12 -18 -12" fill="#d9a077"/></g>
-<path d="M520 440 Q555 470 570 520" fill="none" stroke="#d9a077" stroke-width="24" stroke-linecap="round"/><g class="hand" transform="translate(570 515)"><path d="M0 0 L12 35" stroke="#d9a077" stroke-width="20" stroke-linecap="round"/><path d="M10 32 q-15 -3 -17 12 q9 11 18 1 q13 11 20 -1 q0 -12 -21 -12" fill="#d9a077"/></g>
+<path d="M410 445 Q380 470 375 520" fill="none" stroke="#d9a077" stroke-width="24" stroke-linecap="round"/><g class="hand" transform="translate(375 515)"><path d="M0 0 L-10 35" stroke="#d9a077" stroke-width="20" stroke-linecap="round"/><path d="M-10 32 q-15 -5 -20 10 q8 12 18 2 q13 12 20 0 q0 -12 -18 -12" fill="#d9a077"/>
+<path d="M-22 39 l-2 8 M-13 40 l-1 8 M-4 39 l1 7" stroke="#a66f51" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+<path d="M520 440 Q555 470 570 520" fill="none" stroke="#d9a077" stroke-width="24" stroke-linecap="round"/><g class="hand" transform="translate(570 515)"><path d="M0 0 L12 35" stroke="#d9a077" stroke-width="20" stroke-linecap="round"/><path d="M10 32 q-15 -3 -17 12 q9 11 18 1 q13 11 20 -1 q0 -12 -21 -12" fill="#d9a077"/>
+<path d="M-2 39 l-2 8 M7 40 l0 8 M16 39 l2 7" stroke="#a66f51" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
 <rect x="445" y="385" width="45" height="50" rx="17" fill="#d9a077"/>
 <path d="M390 265 Q395 180 465 180 Q535 180 550 265 L540 355 Q520 415 470 415 Q410 405 390 345Z" fill="url(#flyhead)" stroke="#294332" stroke-width="8"/>
 <!-- bristles -->
@@ -111,7 +120,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="group"><label>Face expression</label><div class="buttons" id="expressions"><button data-exp="happy" class="active">😊 Happy</button><button data-exp="angry">😠 Angry</button><button data-exp="sad">😢 Sad</button><button data-exp="surprised">😮 Wow</button><button data-exp="normal">😐 Normal</button></div></div>
 <div class="group"><label>Eye direction</label><select id="eyes"><option value="0">Straight</option><option value="-12">Look left</option><option value="12">Look right</option></select></div>
 <div class="group"><label>Animation speed</label><input id="speed" type="range" min=".5" max="2.5" step=".1" value="1"><div class="note">Move the slider to change the character motion speed.</div></div>
-<div class="group"><label>Scene actions</label><div class="buttons"><button id="walk">🚶 Walk</button><button id="stop">🧍 Stand</button></div></div>
+<div class="group"><label>Scene actions</label><div class="buttons"><button id="walk">🚶 Walk</button><button id="stop">🧍 Stand</button><button id="jump">⬆️ Jump</button></div></div>
+<div class="group"><label>Background</label><select id="background"><option value="day">Sunny garden</option><option value="evening">Evening sky</option><option value="studio">Plain studio</option></select></div>
 <div class="note">This is a starter character studio with original vector-drawn insect heads and cartoon bodies. Use the controls to test expressions and movement. More poses, detailed finger rigs and scene editing can be added next.</div>
 </aside>
 </main>
@@ -132,7 +142,15 @@ $$('[data-exp]').forEach(b=>b.onclick=()=>{
  const exp=b.dataset.exp;$$('[data-exp]').forEach(x=>x.classList.toggle('active',x===b));
  const g=chars[selected],mouth=g.querySelector('.mouth');
  // use expression geometry adjusted to each face's position
- const base=expressions[exp];mouth.setAttribute('d',base.mouth);
+ const base=expressions[exp];
+ const flyMouth={
+  happy:'M430 345 Q470 380 520 340 Q515 405 465 400 Q438 390 430 345Z',
+  angry:'M438 365 Q475 345 515 365 Q490 382 460 380Z',
+  sad:'M438 390 Q475 355 515 390',
+  surprised:'M455 350 Q475 332 495 350 Q500 392 475 395 Q450 390 455 350Z',
+  normal:'M445 370 Q475 370 505 370'
+ };
+ mouth.setAttribute('d',selected==='fly'?flyMouth[exp]:base.mouth);
  if(exp==='angry')g.querySelectorAll('g.blink').forEach(x=>x.style.transform='translateY(5px)');
  else g.querySelectorAll('g.blink').forEach(x=>x.style.transform='');
  g.querySelectorAll('.pupils').forEach(x=>x.style.transform='');
@@ -143,6 +161,8 @@ $('#talk').onclick=()=>{talking=!talking;$('#talk').textContent=talking?'🤫 St
 $('#wave').onclick=()=>{waving=!waving;$('#wave').textContent=waving?'✋ Stop waving':'👋 Wave hands';$('#stage').classList.toggle('wave',waving);};
 $('#walk').onclick=()=>{walking=true;$('#stage').classList.add('walking');};
 $('#stop').onclick=()=>{walking=false;$('#stage').classList.remove('walking');};
+$('#jump').onclick=()=>{$('#stage').classList.remove('walking');$('#stage').classList.toggle('jumping');$('#jump').textContent=$('#stage').classList.contains('jumping')?'⬇️ Stop jump':'⬆️ Jump';};
+$('#background').onchange=e=>{$('#stage').classList.remove('evening','studio');if(e.target.value!=='day')$('#stage').classList.add(e.target.value);};
 $('#play').onclick=()=>{paused=!paused;document.querySelectorAll('.character,.wing,.blink').forEach(x=>x.style.animationPlayState=paused?'paused':'running');$('#play').textContent=paused?'▶ Resume animation':'⏸ Pause animation';};
-$('#reset').onclick=()=>{talking=waving=walking=paused=false;$('#stage').className='stage';document.querySelectorAll('.character,.wing,.blink').forEach(x=>{x.style.animationPlayState='running';x.style.animationDuration='';});$('#talk').textContent='🗣️ Talk';$('#wave').textContent='👋 Wave hands';$('#play').textContent='⏸ Pause animation';$('#eyes').value='0';chars[selected].querySelectorAll('.pupils').forEach(p=>p.style.transform='');};
+$('#reset').onclick=()=>{talking=waving=walking=paused=false;$('#stage').className='stage';$('#background').value='day';$('#jump').textContent='⬆️ Jump';document.querySelectorAll('.character,.wing,.blink').forEach(x=>{x.style.animationPlayState='running';x.style.animationDuration='';});$('#talk').textContent='🗣️ Talk';$('#wave').textContent='👋 Wave hands';$('#play').textContent='⏸ Pause animation';$('#eyes').value='0';chars[selected].querySelectorAll('.pupils').forEach(p=>p.style.transform='');};
 </script></body></html>
